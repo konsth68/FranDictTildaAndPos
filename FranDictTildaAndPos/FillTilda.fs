@@ -2,8 +2,9 @@
 
 open System
 open System.Collections.Generic
+open System.Linq
 open System.Text.RegularExpressions
-
+open HagenMorphDb
 
 
 
@@ -15,7 +16,8 @@ module FillTilda =
     let mutable accentedDict :Dictionary<string,string> = null
     let mutable noAccentedDict :Dictionary<string,string> = null 
     //let mutable hagenMorph :HagenMorphService = HagenMorphService()    
-        
+    let Hms :IHagenMorphService = HagenMorphService()
+                
     let spaceRegex = Regex(@"(&Tilde;)(\s)")    
     let spaceAndPunctuation = Regex(@"(&Tilde;)([\s\.,;:!\?\(\)\[\]«»—-])")
     let noSpaceRegex = Regex(@"(&Tilde;)(\S.*?|\p{L}+)\b")
@@ -86,16 +88,43 @@ module FillTilda =
             clearAccent str
         else
             str
-    
+   
+    let testAccentAllEqual (hmsq :WordInfo array) = 
+       let l =
+           hmsq
+           |> Seq.map (fun x -> x.AccentPos)
+           |> Seq.toList
+           |> List.distinct
+       ( l.Length = 1 )
+
+    let getAccentWord (hmsq :WordInfo array) =
+        let rb = testAccentAllEqual hmsq
+        if rb  && hmsq.Count() > 0 then
+            hmsq[0].Word
+        else
+            ""
+            
+            
+    let setAccentWithMorph (baseStr :string) (endStr :string) (hms :IHagenMorphService)  =
+        let word = $"{baseStr}{endStr}"
+        let lsw = hms.GetWordInfos(word)
+        let aw = getAccentWord (Seq.toArray lsw)
+        aw
+        
     let setAccentMorph (baseStr :string) (endStr :string) =
         let n = testNVowel baseStr
         if n = 1 then
             let s = setAccent baseStr
             $"{s}{endStr}"
         else            
-            TapLog.Logger.Information($"Need Morph = {baseStr}=={endStr}")
-            $"{baseStr}{endStr}"
-            
+            let s = setAccentWithMorph baseStr endStr Hms
+            if String.IsNullOrEmpty s then
+                TapLog.Logger.Information($"Need Morph = {baseStr}=={endStr}=={s}")
+                $"{baseStr}{endStr}"
+            else                
+                TapLog.Logger.Information($"Need Morph = {baseStr}=={endStr}=={s}")
+                s
+                
     let setAccentOfNoAccent (baseStr  :string) (endStr :string) =
         let n = testNVowel endStr
         if n = 1 then
