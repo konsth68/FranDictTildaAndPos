@@ -16,7 +16,8 @@ module FillTilda =
     let mutable noAccentedDict :Dictionary<string,string> = null 
     //let mutable hagenMorph :HagenMorphService = HagenMorphService()    
         
-    let spaceRegex = Regex(@"(&Tilde;)(\s)")
+    let spaceRegex = Regex(@"(&Tilde;)(\s)")    
+    let spaceAndPunctuation = Regex(@"(&Tilde;)([\s\.,;:!\?\(\)\[\]«»—-])")
     let noSpaceRegex = Regex(@"(&Tilde;)(\S.*?|\p{L}+)\b")
     let firstVowelAccentRegex = Regex(@"(.*?)([аяуюоеэиыАЯУЮОЕЭИ])(.*?)\b")
     let countVowelAccentRegex = Regex("[аяуюоеэиыАЯУЮОЕЭИ]")
@@ -102,8 +103,10 @@ module FillTilda =
             $"{s}{endStr}"
         else            
             $"{baseStr}{endStr}"
-            
-    let ReplaceMatchTilda(m :Match,replPart :string,replWord :string) =
+     
+    let ReplaceMatchTildaSpaceOrPunctuation(m :Match,replPart :string,replWord :string) =
+        $"{replWord}{m.Groups[2].Value}"    
+    let ReplaceMatchTildaWithEnd(m :Match,replPart :string,replWord :string) =
 
         let rw = replWord.Split("|")
         
@@ -141,9 +144,10 @@ module FillTilda =
             let fr = replWord |> clearVertLine 
             let pr = replPart |> clearVertLine
             
-            let s1 = spaceRegex.Replace(par,$"{fr}$2")
-
-            let s2 = noSpaceRegex.Replace(s1, (fun m -> ReplaceMatchTilda( m,pr,replWord))) 
+            //let s1 = spaceRegex.Replace(par,$"{fr}$2")
+            let s1 = spaceAndPunctuation.Replace(par, (fun m -> ReplaceMatchTildaSpaceOrPunctuation( m,pr,fr)))
+            
+            let s2 = noSpaceRegex.Replace(s1, (fun m -> ReplaceMatchTildaWithEnd( m,pr,replWord))) 
 
             s2 
 
