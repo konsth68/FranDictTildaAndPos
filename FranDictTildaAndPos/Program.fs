@@ -10,8 +10,10 @@ module Program =
     [<EntryPoint>]
     let main argv =
         
+        
         let db = DapperDbObj("Data Source=c:\\Users\\Konsth\\AppData\\Local\\FranDict\\FranDict.db;",false) 
         initDbModel db
+        
         
         let par = getAllPar()
         let wPar = convertParagraphToWorkParagraph par

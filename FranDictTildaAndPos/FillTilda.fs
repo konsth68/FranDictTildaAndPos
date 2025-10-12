@@ -2,11 +2,26 @@
 
 open System
 open System.Collections.Generic
+open System.IO
 open System.Linq
 open System.Text.RegularExpressions
 open HagenMorphDb
 
 
+//тип 0 => выбор из двух и более; 1 => два варианта; 2 => Ё; 3 => ошибка в исходнике; 4 => ошибка морфологии; 
+type ExceptionWordType =
+    | Choice = 0
+    | MoreAccent = 1
+    | Ee = 2
+    | ErrorSrc = 3
+    | ErrorMorph = 4
+
+type ExceptionWord =
+    {
+        Word :string
+        AccentWord :string
+        Type :ExceptionWordType
+    }
 
 module FillTilda =
     
@@ -17,13 +32,46 @@ module FillTilda =
     let mutable noAccentedDict :Dictionary<string,string> = null 
     //let mutable hagenMorph :HagenMorphService = HagenMorphService()    
     let Hms :IHagenMorphService = HagenMorphService()
-                
+    let mutable ExWords :Dictionary<string,ExceptionWord> = null
+                    
     let spaceRegex = Regex(@"(&Tilde;)(\s)")    
     let spaceAndPunctuation = Regex(@"(&Tilde;)([\s\.,;:!\?\(\)\[\]«»—-])")
     let noSpaceRegex = Regex(@"(&Tilde;)(\S.*?|\p{L}+)\b")
     let firstVowelAccentRegex = Regex(@"(.*?)([аяуюоеэиыАЯУЮОЕЭИ])(.*?)\b")
     let countVowelAccentRegex = Regex("[аяуюоеэиыАЯУЮОЕЭИ]")
     
+    
+    let parseLine (line :string) =
+        let d = line.Split(';')
+        let ew :ExceptionWord =
+            {
+                Word = d[0].Trim()
+                AccentWord = d[1].Trim()
+                Type = 
+                    match d[2].Trim() with
+                    | "0" -> ExceptionWordType.Choice
+                    | "1" -> ExceptionWordType.MoreAccent
+                    | "2" -> ExceptionWordType.Ee
+                    | "3" -> ExceptionWordType.ErrorSrc
+                    | "4" -> ExceptionWordType.ErrorMorph
+                    | _   -> ExceptionWordType.Choice
+            }
+        ew
+    let loadExceptionWords() =
+        let currDir = System.IO.Directory.GetCurrentDirectory()
+        let lines = File.ReadAllLines(currDir + "\\Data\\accentIskluch.txt ")
+        
+        let ewa =
+            lines
+            |> Seq.map parseLine
+            |> Seq.toArray
+        
+        let exDict = Dictionary<string,ExceptionWord>()
+        for e in ewa do
+            exDict.Add(e.Word,e)
+    
+        exDict
+        
     let createAccentedAndNoAccentedDict =
         let accDict = Dictionary<string,string>()
         let noAccDict = Dictionary<string,string>()
@@ -37,7 +85,8 @@ module FillTilda =
 
     do
         createAccentedAndNoAccentedDict
-    
+        ExWords <- loadExceptionWords()
+        
     let replaceAt (i :int) (c :char) (s :string) =
         let arr = s.ToCharArray()
         arr[i] <- c
@@ -102,28 +151,36 @@ module FillTilda =
         if rb  && hmsq.Count() > 0 then
             hmsq[0].Word
         else
-            ""
-            
+            ""            
             
     let setAccentWithMorph (baseStr :string) (endStr :string) (hms :IHagenMorphService)  =
         let word = $"{baseStr}{endStr}"
         let lsw = hms.GetWordInfos(word)
         let aw = getAccentWord (Seq.toArray lsw)
-        aw
+        let wa = Seq.toArray lsw |> Array.map (fun x -> x.Word) 
+        if (String.IsNullOrEmpty aw) then
+            false,String.Join("|",wa)
+        else
+            true,aw
         
     let setAccentMorph (baseStr :string) (endStr :string) =
-        let n = testNVowel baseStr
-        if n = 1 then
-            let s = setAccent baseStr
-            $"{s}{endStr}"
-        else            
-            let s = setAccentWithMorph baseStr endStr Hms
-            if String.IsNullOrEmpty s then
-                TapLog.Logger.Information($"Need Morph = {baseStr}=={endStr}=={s}")
-                $"{baseStr}{endStr}"
-            else                
-                TapLog.Logger.Information($"Need Morph = {baseStr}=={endStr}=={s}")
-                s
+        let word = $"{baseStr}{endStr}"
+        if ExWords.ContainsKey(word) then
+            TapLog.Logger.Information($"ExWord = {baseStr}{endStr}=={ExWords[word].AccentWord}")
+            ExWords[word].AccentWord
+        else    
+            let n = testNVowel baseStr
+            if n = 1 then
+                let s = setAccent baseStr
+                $"{s}{endStr}"
+            else            
+                let b,s = setAccentWithMorph baseStr endStr Hms
+                if b = false then
+                    TapLog.Logger.Information($"Not Setup Morph = {word}=={s}")
+                    $"{baseStr}{endStr}"
+                else                
+                    TapLog.Logger.Information($"Setup Morph = {word}=={s}")
+                    s
                 
     let setAccentOfNoAccent (baseStr  :string) (endStr :string) =
         let n = testNVowel endStr

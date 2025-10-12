@@ -8,7 +8,7 @@ module CreateWorkPar =
     let crateWorkParagraphs (par :Paragraph) =
         let workPar :WorkParagraph =
             {
-                WorkParagraphId = 0L
+                WorkParagraphId = par.ParagraphId
                 WordKeyId       = par.WordKeyId
                 Word            = par.Word
                 PosTag          = int (checkPosTag par.ParagraphStr)

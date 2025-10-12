@@ -42,7 +42,8 @@ module DbModel =
     
     //WorkParagraph-----------------------------------------------------------------------------------------------------`
     let workParInsertStrSql (wp :WorkParagraph) :string =
-        $"INSERT INTO WorkParagraph (WordKeyId,Word,PosTag,IndexPar,ParagraphStr) VALUES ( {wp.WordKeyId},\'{wp.Word}\',{wp.PosTag},{wp.IndexPar},\'{wp.ParagraphStr}\')"
+        $"INSERT INTO WorkParagraph (WorkParagraphId,WordKeyId,Word,PosTag,IndexPar,ParagraphStr) VALUES 
+           ( {wp.WorkParagraphId},{wp.WordKeyId},\'{wp.Word}\',{wp.PosTag},{wp.IndexPar},\'{wp.ParagraphStr}\')"
     
     let insertWorkPar (wp :WorkParagraph) :int =
         let sql = workParInsertStrSql wp

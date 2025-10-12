@@ -14,6 +14,9 @@
         <Compile Include="CreateWorkPar.fs" />
         <Compile Include="Test.fs" />
         <Compile Include="Program.fs"/>
+        <Content Include="Data\accentIskluch.txt">
+          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </Content>
     </ItemGroup>
 
     <ItemGroup>

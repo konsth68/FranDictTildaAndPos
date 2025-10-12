@@ -1,10 +1,16 @@
 ﻿namespace FranDictTildaAndPos
 
+open FranDictTildaAndPos.FillPos
 open FranDictTildaAndPos.FillTilda
 
 module Test =
-    
+    let par = "<p><strong>шарово́й</strong> <em>adj</em> <strong>1.</strong> sphérique, de sphère <strong>2.</strong> en [forme de] boule; шарова́я опо́ра <em>tech</em> rotule <em>f</em> || шарова́я мо́лния éclair en boule, boule de feu <strong>3.</strong> <em>tech</em> à billes; шаровая ме́льница moulin à billes</p>"
     let TestCheckAccented() =
+        
+        let r1 = checkPosTag par
+
+        printfn $"{r1}"
+                
         FillTilda.createAccentedAndNoAccentedDict
         (*
         let r3 = FillTilda.testAccent "приве́т"
@@ -38,8 +44,15 @@ module Test =
         let s9 = FillPlaceholders "<p><strong>бапти́стский</strong> <em>adj relig</em> baptiste; &Tilde;ая о́бщина communauté baptiste</p>" "бапти́стск|ий" "бапти́стск"
         
         printf $"s9 = {s9}\n"
-        *)
+        *
         
         let r7 = FillTilda.testE "ёт"
         
         printf $"r7 = {r7}\n"
+        
+       
+        
+         
+        for x in ExWords.Values do
+            printfn $"{x}"
+    *)
