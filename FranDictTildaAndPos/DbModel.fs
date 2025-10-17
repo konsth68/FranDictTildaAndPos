@@ -19,6 +19,7 @@ type WorkParagraph =
         WorkParagraphId :int64
         WordKeyId       :int64 
         Word            :string
+        DispWord        :string
         PosTag          :int
         IndexPar        :int
         ParagraphStr    :string       
@@ -42,8 +43,8 @@ module DbModel =
     
     //WorkParagraph-----------------------------------------------------------------------------------------------------`
     let workParInsertStrSql (wp :WorkParagraph) :string =
-        $"INSERT INTO WorkParagraph (WorkParagraphId,WordKeyId,Word,PosTag,IndexPar,ParagraphStr) VALUES 
-           ( {wp.WorkParagraphId},{wp.WordKeyId},\'{wp.Word}\',{wp.PosTag},{wp.IndexPar},\'{wp.ParagraphStr}\')"
+        $"INSERT INTO WorkParagraph (WorkParagraphId,WordKeyId,Word,DispWord,PosTag,IndexPar,ParagraphStr) VALUES 
+           ( {wp.WorkParagraphId},{wp.WordKeyId},\'{wp.Word}\',\'{wp.DispWord}\',{wp.PosTag},{wp.IndexPar},\'{wp.ParagraphStr}\')"
     
     let insertWorkPar (wp :WorkParagraph) :int =
         let sql = workParInsertStrSql wp

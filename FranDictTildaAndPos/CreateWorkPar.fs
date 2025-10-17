@@ -11,6 +11,7 @@ module CreateWorkPar =
                 WorkParagraphId = par.ParagraphId
                 WordKeyId       = par.WordKeyId
                 Word            = par.Word
+                DispWord        = par.ReplaceWordStr.Replace("|","")
                 PosTag          = int (checkPosTag par.ParagraphStr)
                 IndexPar        = par.IndexPar
                 ParagraphStr    = FillPlaceholders par.ParagraphStr par.ReplaceWordStr par.ReplacePartStr
